@@ -1,11 +1,21 @@
 # Rapid Photo Downloader Revamped
 
 > [!WARNING]
-> This tool has been entirely generated using AI.
+> This tool has been coded using AI under human supervision.
 
 A new cross-platform take on [Rapid Photo Downloader](https://github.com/damonlynch/rapid-photo-downloader): C# backend, React UI, Photino.NET window.
 
 It imports from memory cards and folders: copy, verify, and remember what was imported. Cameras and phones are not supported yet. It has mainly been used on Linux; Windows builds are only checked automatically.
+
+## Screenshots
+
+![Gallery grouped by day and session, with job codes and timeline](screenshots/main.jpg)
+
+![Destinations and the folders an import will create](screenshots/destinations.jpg)
+
+![Editing the folder and file name templates](screenshots/templates.jpg)
+
+The photos shown are CC0 images from [Wikimedia Commons](https://commons.wikimedia.org).
 
 ## Download
 
