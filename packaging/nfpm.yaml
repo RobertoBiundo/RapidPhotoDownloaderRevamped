@@ -1,0 +1,37 @@
+# Used by linux.sh for both the .deb and the .rpm. ${VERSION} and ${APP} come from the script.
+name: rapid-photo-downloader-revamped
+arch: amd64
+platform: linux
+version: ${VERSION}
+maintainer: Roberto Marques <robertobiundo@gmail.com>
+description: Import photos and videos from memory cards and folders.
+homepage: https://github.com/RobertoBiundo/RapidPhotoDownloaderRevamped
+license: GPL-3.0-or-later
+section: graphics
+contents:
+  - src: ${APP}/
+    dst: /usr/lib/rapid-photo-downloader-revamped
+    type: tree
+  - src: /usr/lib/rapid-photo-downloader-revamped/rapid-photo-downloader-revamped
+    dst: /usr/bin/rapid-photo-downloader-revamped
+    type: symlink
+  - src: packaging/rapid-photo-downloader-revamped.desktop
+    dst: /usr/share/applications/rapid-photo-downloader-revamped.desktop
+  - src: packaging/icon.png
+    dst: /usr/share/icons/hicolor/256x256/apps/rapid-photo-downloader-revamped.png
+  - src: LICENSE
+    dst: /usr/share/doc/rapid-photo-downloader-revamped/LICENSE
+overrides:
+  deb:
+    depends:
+      - libwebkit2gtk-4.1-0
+      - libnotify4
+      - libimage-exiftool-perl
+      - ffmpeg
+  rpm:
+    # Files and libraries rather than package names, which differ between distributions.
+    depends:
+      - libwebkit2gtk-4.1.so.0()(64bit)
+      - libnotify.so.4()(64bit)
+      - /usr/bin/exiftool
+      - /usr/bin/ffmpeg

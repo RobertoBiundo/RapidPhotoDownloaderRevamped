@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Rapid Photo Downloader Revamped
+Comment=Import photos and videos from memory cards and folders
+Exec=rapid-photo-downloader-revamped
+Icon=rapid-photo-downloader-revamped
+Terminal=false
+Categories=Graphics;Photography;

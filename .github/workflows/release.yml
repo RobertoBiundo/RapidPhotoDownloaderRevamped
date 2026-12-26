@@ -1,0 +1,141 @@
+name: Build and release
+
+on:
+  push:
+    branches: [develop]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  DOTNET_NOLOGO: true
+  DOTNET_CLI_TELEMETRY_OPTOUT: true
+
+jobs:
+  version:
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      # A tag such as v0.1.0 gives 0.1.0; anything else is a development build.
+      - id: version
+        run: |
+          if [[ $GITHUB_REF == refs/tags/v* ]]; then
+            echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+          else
+            echo "version=0.0.0-dev.$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+          fi
+
+  linux:
+    needs: version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install system packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libimage-exiftool-perl ffmpeg libwebkit2gtk-4.1-0 libnotify4 xvfb
+      - name: Build the UI
+        working-directory: ui
+        run: npm ci && npm run lint && npm run build
+      - name: Test
+        run: dotnet test -c Release
+      - name: Package
+        run: packaging/linux.sh "$VERSION"
+      - name: Smoke test the AppImage
+        run: APPIMAGE_EXTRACT_AND_RUN=1 xvfb-run -a packaging/smoke.sh dist/*.AppImage
+      - name: Smoke test the deb
+        run: |
+          sudo apt-get install -y ./dist/*.deb
+          xvfb-run -a packaging/smoke.sh rapid-photo-downloader-revamped
+      - uses: actions/upload-artifact@v7
+        with:
+          name: linux
+          path: |
+            dist/*.AppImage
+            dist/*.deb
+            dist/*.rpm
+            dist/*.tar.gz
+          if-no-files-found: error
+
+  windows:
+    needs: version
+    runs-on: windows-latest
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 11.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 26
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Build the UI
+        working-directory: ui
+        run: |
+          npm ci
+          npm run build
+      - name: Package
+        shell: pwsh
+        run: packaging/windows.ps1 $env:VERSION
+      - name: Test
+        shell: pwsh
+        run: |
+          $env:PATH = "$PWD\dist\app;$env:PATH"
+          dotnet test -c Release
+      - name: Smoke test the installed app
+        shell: bash
+        run: |
+          installed="$RUNNER_TEMP/installed"
+          MSYS_NO_PATHCONV=1 ./dist/*-setup.exe /VERYSILENT /SUPPRESSMSGBOXES /CURRENTUSER "/DIR=$(cygpath -w "$installed")"
+          packaging/smoke.sh "$installed/rapid-photo-downloader-revamped.exe"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: |
+            dist/*.exe
+            dist/*.zip
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: [version, linux, windows]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          (cd dist && sha256sum * > SHA256SUMS)
+          flags=()
+          if [[ $GITHUB_REF_NAME == *-* ]]; then flags+=(--prerelease); fi
+          gh release create "$GITHUB_REF_NAME" dist/* "${flags[@]}" \
+            --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes \
+          "> [!WARNING]
+          > This tool has been entirely generated using AI.
+
+          The AppImage and both Windows downloads include [ExifTool](https://exiftool.org) and an
+          LGPL build of [FFmpeg](https://github.com/BtbN/FFmpeg-Builds) ([source](https://ffmpeg.org/download.html)).
+          The .deb, .rpm and .tar.gz use the ones installed on your system."

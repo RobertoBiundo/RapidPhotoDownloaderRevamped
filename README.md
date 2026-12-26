@@ -1,10 +1,30 @@
-# Photo Import (working name)
+# Rapid Photo Downloader Revamped
+
+> [!WARNING]
+> This tool has been entirely generated using AI.
 
 A new cross-platform take on [Rapid Photo Downloader](https://github.com/damonlynch/rapid-photo-downloader): C# backend, React UI, Photino.NET window.
 
-It imports from memory cards and folders: copy, verify, and remember what was imported. Cameras and phones are not supported yet. It has only been tried on Linux.
+It imports from memory cards and folders: copy, verify, and remember what was imported. Cameras and phones are not supported yet. It has mainly been used on Linux; Windows builds are only checked automatically.
 
-## Requirements
+## Download
+
+Builds for 64-bit x86 are on the [releases page](https://github.com/RobertoBiundo/RapidPhotoDownloaderRevamped/releases).
+
+| File | For | ExifTool and FFmpeg |
+|---|---|---|
+| `-setup.exe` | Windows installer | Included |
+| `-portable.zip` | Windows, no install | Included |
+| `.AppImage` | Any Linux | Included |
+| `.deb` | Debian, Ubuntu | Installed as dependencies |
+| `.rpm` | Fedora, openSUSE | Installed as dependencies |
+| `.tar.gz` | Any Linux | Install them yourself |
+
+- Linux needs `webkit2gtk-4.1` and `libnotify`, and `perl` for the AppImage.
+- Windows needs the [WebView2 runtime](https://developer.microsoft.com/microsoft-edge/webview2/), which Windows 11 includes.
+- The Windows builds are not signed, so SmartScreen warns on first run.
+
+## Build requirements
 
 - .NET 11 SDK
 - Node.js 26
@@ -39,3 +59,16 @@ dotnet test
 ```
 
 `sh tools/benchmark.sh` measures scrolling and memory on Linux. Build in Release first. It uses a headless Mutter display when available; set `VISIBLE=1` to watch it instead.
+
+## Releases
+
+GitHub Actions builds and tests the packages on every push to `develop`. Pushing a version tag also publishes them as a release:
+
+```sh
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+## Licence
+
+[GPL-3.0-or-later](LICENSE), like the original.

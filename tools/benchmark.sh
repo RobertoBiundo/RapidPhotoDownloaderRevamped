@@ -6,7 +6,7 @@ set -eu
 cd "$(dirname "$0")/.."
 [ -d .bench/thumbs ] || sh tools/make-sample-thumbs.sh
 
-app_bin=src/PhotoImport.Host/bin/Release/net11.0/PhotoImport.Host
+app_bin=src/PhotoImport.Host/bin/Release/net11.0/rapid-photo-downloader-revamped
 # A headless compositor keeps the window from being hidden, which stops frames and ruins timings.
 if command -v mutter >/dev/null && [ -z "${VISIBLE:-}" ]; then
     socket=photo-bench-$$

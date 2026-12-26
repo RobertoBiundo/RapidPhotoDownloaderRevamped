@@ -4,6 +4,9 @@ obj/
 TestResults/
 *.user
 
+# Release packages
+/dist/
+
 # UI
 node_modules/
 ui/dist/
