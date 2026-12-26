@@ -13,8 +13,10 @@ appimagetool_version=1.9.1
 appimagetool_sha=ed4ce84f0d9caff66f50bcca6ff6f35aae54ce8135408b3fa33abfc3cb384eb0
 nfpm_version=2.49.2
 nfpm_sha=494554fc9105c0bcea5c5e8e6cb9b4ac155ff5b22f27501c9e9e8d8803ca1c15
-ffmpeg_url=https://github.com/BtbN/FFmpeg-Builds/releases/download/latest
-ffmpeg_name=ffmpeg-n9.1-latest-linux64-lgpl-9.1
+# A month-end build, which is kept; "latest" is replaced daily.
+ffmpeg_url=https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45
+ffmpeg_name=ffmpeg-n9.1-7-gb19b76de55-linux64-lgpl-9.1
+ffmpeg_sha=bf268ec74d429d326b1aabcce78012d463f383ada0a2d1c438f9343a753cb1d6
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
@@ -64,10 +66,7 @@ verified "$work/exiftool.tar.gz" \
 tar -C "$work" -xzf "$work/exiftool.tar.gz"
 cp -r "$work/exiftool-$exiftool_version/exiftool" "$work/exiftool-$exiftool_version/lib" "$lib/"
 
-# This build is replaced daily, so its checksum comes from the same release.
-fetch "$work/$ffmpeg_name.tar.xz" "$ffmpeg_url/$ffmpeg_name.tar.xz"
-fetch "$work/checksums.sha256" "$ffmpeg_url/checksums.sha256"
-(cd "$work" && grep " $ffmpeg_name.tar.xz\$" checksums.sha256 | sha256sum --check --quiet)
+verified "$work/$ffmpeg_name.tar.xz" "$ffmpeg_url/$ffmpeg_name.tar.xz" "$ffmpeg_sha"
 tar -C "$work" -xJf "$work/$ffmpeg_name.tar.xz"
 cp "$work/$ffmpeg_name/bin/ffmpeg" "$lib/"
 cp "$work/$ffmpeg_name/LICENSE.txt" "$lib/ffmpeg-LICENSE.txt"

@@ -15,8 +15,10 @@ trap {
 $name = 'rapid-photo-downloader-revamped'
 $exiftoolVersion = '13.71'
 $exiftoolSha = '5f3fbd6803f8e5850aa7c998e3d482b7c3cd6bd2729d642cfa3d7fd85953bd09'
-$ffmpegUrl = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/latest'
-$ffmpegName = 'ffmpeg-n9.1-latest-win64-lgpl-9.1'
+# A month-end build, which is kept; "latest" is replaced daily.
+$ffmpegUrl = 'https://github.com/BtbN/FFmpeg-Builds/releases/download/autobuild-2026-11-30-12-45'
+$ffmpegName = 'ffmpeg-n9.1-7-gb19b76de55-win64-lgpl-9.1'
+$ffmpegSha = 'b6542fbb6d391bab3c52f77210e2403b3804b90241c3099f8497d8f4ca772536'
 
 $work = (New-Item -ItemType Directory (Join-Path ([IO.Path]::GetTempPath()) ([Guid]::NewGuid()))).FullName
 
@@ -43,11 +45,8 @@ Expand-Archive "$work\exiftool.zip" $work
 Copy-Item "$work\exiftool-${exiftoolVersion}_64\exiftool(-k).exe" "$app\exiftool.exe"
 Copy-Item "$work\exiftool-${exiftoolVersion}_64\exiftool_files" $app -Recurse
 
-# This build is replaced daily, so its checksum comes from the same release.
 Get-Download ffmpeg.zip "$ffmpegUrl/$ffmpegName.zip"
-Get-Download checksums.sha256 "$ffmpegUrl/checksums.sha256"
-$line = Select-String -Path "$work\checksums.sha256" -SimpleMatch " $ffmpegName.zip"
-Assert-Sha ffmpeg.zip ($line.Line -split '\s+')[0]
+Assert-Sha ffmpeg.zip $ffmpegSha
 Expand-Archive "$work\ffmpeg.zip" $work
 Copy-Item "$work\$ffmpegName\bin\ffmpeg.exe" $app
 Copy-Item "$work\$ffmpegName\LICENSE.txt" "$app\ffmpeg-LICENSE.txt"
