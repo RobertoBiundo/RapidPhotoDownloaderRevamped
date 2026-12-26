@@ -18,9 +18,15 @@ ffmpeg_name=ffmpeg-n9.1-latest-linux64-lgpl-9.1
 
 work=$(mktemp -d)
 trap 'rm -rf "$work"' EXIT
+# Shown on the run's summary page when run by GitHub Actions.
+set -E
+trap 'echo "::error::linux.sh line $LINENO: $BASH_COMMAND"' ERR
 
 fetch() {
-    curl -sSfL --retry 5 --retry-all-errors -o "$1" "$2"
+    curl -sSfL --retry 5 --retry-all-errors -o "$1" "$2" || {
+        echo "::error::Download failed: $2"
+        return 1
+    }
 }
 
 verified() {

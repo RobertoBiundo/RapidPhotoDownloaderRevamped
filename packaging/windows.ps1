@@ -6,6 +6,12 @@ $ErrorActionPreference = 'Stop'
 $PSNativeCommandUseErrorActionPreference = $true
 Set-Location (Join-Path $PSScriptRoot '..')
 
+# Shown on the run's summary page when run by GitHub Actions.
+trap {
+    Write-Host "::error::windows.ps1 line $($_.InvocationInfo.ScriptLineNumber): $($_.Exception.Message)"
+    break
+}
+
 $name = 'rapid-photo-downloader-revamped'
 $exiftoolVersion = '13.71'
 $exiftoolSha = '5f3fbd6803f8e5850aa7c998e3d482b7c3cd6bd2729d642cfa3d7fd85953bd09'
