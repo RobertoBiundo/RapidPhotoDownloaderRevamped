@@ -134,7 +134,7 @@ jobs:
           gh release create "$GITHUB_REF_NAME" dist/* "${flags[@]}" \
             --repo "$GITHUB_REPOSITORY" --verify-tag --generate-notes --notes \
           "> [!WARNING]
-          > This tool has been entirely generated using AI.
+          > This tool has been coded using AI under human supervision.
 
           The AppImage and both Windows downloads include [ExifTool](https://exiftool.org) and an
           LGPL build of [FFmpeg](https://github.com/BtbN/FFmpeg-Builds) ([source](https://ffmpeg.org/download.html)).

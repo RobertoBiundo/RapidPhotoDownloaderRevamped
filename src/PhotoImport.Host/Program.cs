@@ -33,7 +33,7 @@ internal static class Program
         LinuxWebKitWorkaround.Apply();
 
         var window = new PhotinoWindow()
-            .SetTitle("Photo Import")
+            .SetTitle("Rapid Photo Downloader Revamped")
             .SetUseOsDefaultSize(false)
             .SetSize(new Size(1440, 900))
             .Center()

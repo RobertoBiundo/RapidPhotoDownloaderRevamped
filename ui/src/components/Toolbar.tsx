@@ -28,7 +28,7 @@ export function Toolbar(props: Props) {
     <header className="toolbar">
       <div className="brand">
         <Aperture size={20} />
-        Photo Import
+        Rapid Photo Downloader Revamped
       </div>
       <div className="segmented" role="group" aria-label="Filter">
         {FILTERS.map(([value, label]) => (
