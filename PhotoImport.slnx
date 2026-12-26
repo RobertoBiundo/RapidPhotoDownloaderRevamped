@@ -1,0 +1,9 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/PhotoImport.Core/PhotoImport.Core.csproj" />
+    <Project Path="src/PhotoImport.Host/PhotoImport.Host.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/PhotoImport.Host.Tests/PhotoImport.Host.Tests.csproj" />
+  </Folder>
+</Solution>

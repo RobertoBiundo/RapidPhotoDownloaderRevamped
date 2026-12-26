@@ -1,0 +1,22 @@
+# .NET
+bin/
+obj/
+TestResults/
+*.user
+
+# UI
+node_modules/
+ui/dist/
+
+# Editors and OS
+.vs/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Documentation and AI logs, kept local
+docs/
+
+# Benchmark output
+.bench/
